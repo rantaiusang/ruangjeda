@@ -1,1 +1,1064 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruang Jeda — Healing & Staycation Premium Indonesia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'bricolage': ['Bricolage Grotesque', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: { 300: '#F5DEB3', 400: '#D4A76A', 500: '#C9975C', 600: '#B8860B', 700: '#8B6914' },
+                        dark: { 50: '#1a1a1a', 100: '#151515', 200: '#111111', 300: '#0d0d0d', 400: '#0a0a0a', 500: '#050505' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #050505; color: #fff; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: rgba(201,151,92,0.3); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(201,151,92,0.5); }
 
+        /* Loading Screen */
+        #loader { position: fixed; inset: 0; z-index: 9999; background: #050505; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s ease; }
+        #loader.hidden { opacity: 0; visibility: hidden; }
+        .loader-line { width: 120px; height: 1px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; position: relative; }
+        .loader-line::after { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 0; background: linear-gradient(90deg, #D4A76A, #F5DEB3); border-radius: 99px; animation: loaderProgress 2s ease-in-out forwards; }
+        @keyframes loaderProgress { 0% { width: 0; } 100% { width: 100%; } }
+
+        /* Cursor Glow */
+        #cursor-glow { position: fixed; width: 400px; height: 400px; border-radius: 50%; pointer-events: none; z-index: 1; background: radial-gradient(circle, rgba(201,151,92,0.06) 0%, transparent 70%); transform: translate(-50%, -50%); transition: transform 0.1s ease-out; mix-blend-mode: screen; }
+
+        /* Floating Particles */
+        .particle { position: absolute; border-radius: 50%; pointer-events: none; animation: floatParticle linear infinite; }
+        @keyframes floatParticle { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-100vh) translateX(50px); opacity: 0; } }
+
+        /* Hero Video Overlay */
+        .hero-overlay { background: linear-gradient(180deg, rgba(5,5,5,0.4) 0%, rgba(5,5,5,0.6) 40%, rgba(5,5,5,0.85) 80%, #050505 100%); }
+
+        /* Glow Button */
+        .btn-glow { position: relative; overflow: hidden; }
+        .btn-glow::before { content: ''; position: absolute; inset: -2px; background: linear-gradient(135deg, #D4A76A, #F5DEB3, #D4A76A); border-radius: inherit; z-index: -1; opacity: 0; transition: opacity 0.5s ease; filter: blur(12px); }
+        .btn-glow:hover::before { opacity: 0.6; }
+        .btn-glow::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, transparent, rgba(212,167,106,0.3), transparent 30%); animation: rotateGlow 4s linear infinite; z-index: -1; }
+        @keyframes rotateGlow { 100% { transform: rotate(360deg); } }
+
+        /* Glass Card */
+        .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.06); }
+        .glass-gold { background: rgba(201,151,92,0.03); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(201,151,92,0.1); }
+
+        /* Hotel Card */
+        .hotel-card { transition: transform 0.5s cubic-bezier(0.23,1,0.32,1), box-shadow 0.5s ease; }
+        .hotel-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 25px 60px -12px rgba(201,151,92,0.15); }
+        .hotel-card:hover .hotel-img { transform: scale(1.08); }
+        .hotel-card:hover .hotel-border { opacity: 1; }
+        .hotel-img { transition: transform 0.7s cubic-bezier(0.23,1,0.32,1); }
+        .hotel-border { position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(201,151,92,0.3); opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+
+        /* Scroll Reveal */
+        .reveal { opacity: 0; transform: translateY(40px); filter: blur(6px); transition: all 0.9s cubic-bezier(0.23,1,0.32,1); }
+        .reveal.active { opacity: 1; transform: translateY(0); filter: blur(0); }
+        .reveal-left { opacity: 0; transform: translateX(-60px); filter: blur(6px); transition: all 0.9s cubic-bezier(0.23,1,0.32,1); }
+        .reveal-left.active { opacity: 1; transform: translateX(0); filter: blur(0); }
+        .reveal-right { opacity: 0; transform: translateX(60px); filter: blur(6px); transition: all 0.9s cubic-bezier(0.23,1,0.32,1); }
+        .reveal-right.active { opacity: 1; transform: translateX(0); filter: blur(0); }
+
+        /* Testimonial Slider */
+        .testimonial-track { display: flex; transition: transform 0.6s cubic-bezier(0.23,1,0.32,1); }
+
+        /* Countdown */
+        .countdown-digit { font-variant-numeric: tabular-nums; }
+
+        /* Floating Navbar */
+        .navbar-scrolled { background: rgba(5,5,5,0.8); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* Sticky CTA Mobile */
+        .sticky-cta { transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.23,1,0.32,1); }
+        .sticky-cta.visible { transform: translateY(0); }
+
+        /* Music Toggle */
+        .music-btn.active .music-bar { animation: musicPulse 0.6s ease-in-out infinite alternate; }
+        .music-bar:nth-child(2) { animation-delay: 0.15s; }
+        .music-bar:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes musicPulse { 0% { height: 4px; } 100% { height: 16px; } }
+
+        /* Hero text shimmer */
+        .shimmer { background: linear-gradient(90deg, #fff 0%, #D4A76A 50%, #fff 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: shimmerText 4s ease-in-out infinite; }
+        @keyframes shimmerText { 0%,100% { background-position: 0% center; } 50% { background-position: 200% center; } }
+
+        /* Pulse ring on CTA */
+        .pulse-ring { animation: pulseRing 2s ease-out infinite; }
+        @keyframes pulseRing { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        /* Parallax image */
+        .parallax-img { transition: transform 0.1s linear; }
+
+        /* Ambient glow blobs */
+        .glow-blob { position: absolute; border-radius: 50%; filter: blur(100px); pointer-events: none; animation: blobFloat 8s ease-in-out infinite alternate; }
+        @keyframes blobFloat { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(30px,-20px) scale(1.1); } }
+
+        @media (max-width: 768px) {
+            #cursor-glow { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loader">
+    <p class="font-bricolage text-lg tracking-widest text-gold-400 mb-6 uppercase" style="animation: loaderProgress 2s ease-in-out;">Ruang Jeda</p>
+    <div class="loader-line"></div>
+    <p class="text-xs text-white/30 mt-4 tracking-wider">Menyiapkan ruang untukmu...</p>
+</div>
+
+<!-- Cursor Glow -->
+<div id="cursor-glow"></div>
+
+<!-- Navbar -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 py-4 flex items-center justify-between">
+        <a href="#" class="font-bricolage text-xl font-semibold tracking-tight flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-dark-500 text-sm font-bold">R</span>
+            <span>Ruang <span class="text-gold-400">Jeda</span></span>
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-sm text-white/60">
+            <a href="#story" class="hover:text-gold-400 transition-colors duration-300">Cerita</a>
+            <a href="#healing" class="hover:text-gold-400 transition-colors duration-300">Healing Picks</a>
+            <a href="#testimonials" class="hover:text-gold-400 transition-colors duration-300">Testimoni</a>
+            <a href="#final-cta" class="btn-glow bg-gold-500 text-dark-500 font-medium px-5 py-2.5 rounded-full hover:bg-gold-400 transition-colors duration-300 text-xs uppercase tracking-wider">Booking Sekarang</a>
+        </div>
+        <button id="mobile-menu-btn" class="md:hidden text-white/70 hover:text-gold-400 transition-colors">
+            <i class="fas fa-bars text-lg"></i>
+        </button>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden hidden glass border-t border-white/5">
+        <div class="px-5 py-4 flex flex-col gap-3 text-sm text-white/70">
+            <a href="#story" class="py-2 hover:text-gold-400 transition-colors">Cerita</a>
+            <a href="#healing" class="py-2 hover:text-gold-400 transition-colors">Healing Picks</a>
+            <a href="#testimonials" class="py-2 hover:text-gold-400 transition-colors">Testimoni</a>
+            <a href="#final-cta" class="btn-glow bg-gold-500 text-dark-500 font-medium px-5 py-2.5 rounded-full text-center text-xs uppercase tracking-wider mt-2">Booking Sekarang</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== HERO SECTION ===== -->
+<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <!-- Video Background (poster fallback) -->
+    <div class="absolute inset-0">
+        <img src="https://picsum.photos/seed/indonesia-ocean-dawn/1920/1080.jpg" alt="Healing Background" class="w-full h-full object-cover parallax-img" data-speed="0.3">
+    </div>
+    <div class="hero-overlay absolute inset-0 z-10"></div>
+
+    <!-- Floating Particles Container -->
+    <div id="particles" class="absolute inset-0 z-10 overflow-hidden pointer-events-none"></div>
+
+    <!-- Ambient Glow Blobs -->
+    <div class="glow-blob w-96 h-96 bg-gold-500/5 top-1/4 -left-48 z-10"></div>
+    <div class="glow-blob w-80 h-80 bg-gold-400/5 bottom-1/4 -right-40 z-10" style="animation-delay: -3s;"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-20 text-center px-5 max-w-4xl mx-auto">
+        <div class="mb-6 inline-flex items-center gap-2 glass-gold rounded-full px-4 py-2 text-xs text-gold-400 tracking-wider uppercase" style="animation: fadeInUp 1s ease-out 2.2s both;">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+            Healing & Staycation Premium Indonesia
+        </div>
+
+        <h1 class="font-bricolage text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold leading-[0.95] tracking-tight mb-8" style="animation: fadeInUp 1s ease-out 2.4s both;">
+            <span class="block text-white/40 text-2xl sm:text-3xl md:text-4xl font-light mb-4 font-inter">Kadang…</span>
+            yang kamu butuhkan<br>
+            <span class="shimmer">bukan menyerah.</span><br>
+            <span class="text-white/70">Tapi istirahat</span><br>
+            <span class="text-gold-400">sebentar.</span>
+        </h1>
+
+        <p class="text-white/50 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed font-light" style="animation: fadeInUp 1s ease-out 2.6s both;">
+            Temukan hidden gem healing & staycation terbaik di Indonesia.
+            <br class="hidden sm:block">Kabur sejenak. Bernapas lagi. Pulang lebih tenang.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center" style="animation: fadeInUp 1s ease-out 2.8s both;">
+            <a href="#healing" class="btn-glow bg-gold-500 hover:bg-gold-400 text-dark-500 font-semibold px-8 py-4 rounded-full text-sm uppercase tracking-wider transition-all duration-300 flex items-center gap-2 relative">
+                <span class="absolute inset-0 rounded-full border border-gold-400/40 pulse-ring"></span>
+                <i class="fas fa-compass"></i>
+                Cari Tempat Healing
+            </a>
+            <a href="#story" class="glass hover:bg-white/10 text-white/70 hover:text-white font-medium px-8 py-4 rounded-full text-sm transition-all duration-300 flex items-center gap-2">
+                <i class="fas fa-play text-xs"></i>
+                Dengarkan Cerita
+            </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex flex-wrap justify-center gap-8 sm:gap-16 mt-16" style="animation: fadeInUp 1s ease-out 3s both;">
+            <div class="text-center">
+                <p class="font-bricolage text-3xl md:text-4xl font-semibold text-gold-400">10+</p>
+                <p class="text-xs text-white/40 mt-1 uppercase tracking-wider">Hidden Gems</p>
+            </div>
+            <div class="text-center">
+                <p class="font-bricolage text-3xl md:text-4xl font-semibold text-gold-400">1000+</p>
+                <p class="text-xs text-white/40 mt-1 uppercase tracking-wider">Traveler Inspired</p>
+            </div>
+            <div class="text-center">
+                <p class="font-bricolage text-3xl md:text-4xl font-semibold text-gold-400">2026</p>
+                <p class="text-xs text-white/40 mt-1 uppercase tracking-wider">Healing Picks</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-white/30" style="animation: fadeInUp 1s ease-out 3.2s both;">
+        <p class="text-[10px] uppercase tracking-[0.3em]">Scroll</p>
+        <div class="w-px h-8 bg-gradient-to-b from-white/30 to-transparent animate-pulse"></div>
+    </div>
+</section>
+
+<!-- ===== STORY SECTION ===== -->
+<section id="story" class="relative py-24 md:py-40 overflow-hidden">
+    <div class="glow-blob w-[500px] h-[500px] bg-gold-500/3 top-0 right-0"></div>
+
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <!-- Left: Emotional Copy -->
+            <div class="reveal-left">
+                <p class="text-gold-400 text-xs uppercase tracking-[0.3em] mb-6 flex items-center gap-2">
+                    <span class="w-8 h-px bg-gold-400/40"></span> Cerita Untukmu
+                </p>
+
+                <h2 class="font-bricolage text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight tracking-tight mb-8">
+                    Tidak semua rasa lelah<br>
+                    bisa diselesaikan<br>
+                    <span class="text-gold-400">dengan tidur.</span>
+                </h2>
+
+                <div class="space-y-5 text-white/50 text-base md:text-lg leading-relaxed font-light">
+                    <p>
+                        Kamu tahu kan rasanya? Bangun pagi, rasanya sudah capek sebelum mulai. Notifikasi terus nyala, deadline nggak pernah berhenti, dan weekend terasa cuma transpose dari hari Senin.
+                    </p>
+                    <p>
+                        Overthinking di jam 2 pagi. Scroll tanpa henti. Tawa yang mulai terasa kosong. Kamu bukan lemah—kamu cuma <span class="text-white/80">terlalu lama kuat</span>.
+                    </p>
+                    <p>
+                        Kadang yang kamu butuhkan bukan jawaban. Bukan solusi. Tapi <span class="text-gold-400 font-medium">jeda</span>. Sebentar saja. Pergi ke tempat yang bikin kamu ingat, kalau hidup ini seharusnya juga dinikmati.
+                    </p>
+                </div>
+
+                <div class="mt-10 flex flex-wrap gap-4">
+                    <a href="#healing" class="btn-glow bg-gold-500 hover:bg-gold-400 text-dark-500 font-semibold px-6 py-3 rounded-full text-xs uppercase tracking-wider transition-all duration-300 inline-flex items-center gap-2">
+                        <i class="fas fa-mountain-sun"></i> Temukan Tempatmu
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Cinematic Image -->
+            <div class="reveal-right relative">
+                <div class="relative rounded-3xl overflow-hidden aspect-[4/5] shadow-2xl">
+                    <img src="https://picsum.photos/seed/bali-temple-sunset/800/1000.jpg" alt="Healing Indonesia" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark-500/60 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6 right-6">
+                        <div class="glass rounded-2xl p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gold-500/20 flex items-center justify-center text-gold-400">
+                                <i class="fas fa-quote-left text-sm"></i>
+                            </div>
+                            <p class="text-sm text-white/70 font-light italic">"Kadang jeda adalah bentuk keberanian terbesar."</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Decorative -->
+                <div class="absolute -top-4 -right-4 w-24 h-24 border border-gold-400/20 rounded-3xl -z-10"></div>
+                <div class="absolute -bottom-4 -left-4 w-32 h-32 border border-gold-400/10 rounded-3xl -z-10"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== HOTEL RECOMMENDATION SECTION ===== -->
+<section id="healing" class="relative py-24 md:py-40 overflow-hidden">
+    <div class="glow-blob w-[600px] h-[600px] bg-gold-500/3 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <!-- Section Header -->
+        <div class="text-center mb-16 reveal">
+            <p class="text-gold-400 text-xs uppercase tracking-[0.3em] mb-4 flex items-center justify-center gap-2">
+                <span class="w-8 h-px bg-gold-400/40"></span> Healing Picks <span class="w-8 h-px bg-gold-400/40"></span>
+            </p>
+            <h2 class="font-bricolage text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight mb-6">
+                Tempat yang Menunggu<br><span class="text-gold-400">Untuk Mengembalikanmu</span>
+            </h2>
+            <p class="text-white/40 text-base md:text-lg max-w-2xl mx-auto font-light">
+                Setiap tempat dipilih bukan sekadar untuk menginap—tapi untuk menyembuhkan. Dari pegunungan hingga lautan, ini adalah ruang jeda yang kamu butuhkan.
+            </p>
+        </div>
+
+        <!-- Hotel Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+
+            <!-- Hotel 1: Aston Anyer -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 0ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/beach-resort-anyer/600/450.jpg" alt="Aston Anyer Beach Hotel" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-water mr-1"></i> Pantai
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.3
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">Aston Anyer Beach Hotel</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Anyer, Banten</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Suara ombak yang menenangkan, langit senja yang menyembuhkan. Pantai sebagai terapimu.</p>
+                    <a href="https://tiket.com/hotel/indonesia/aston-anyer-beach-hotel-112001545187309377?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 2: Grand Soll Marina -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 100ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/marina-hotel-batam/600/450.jpg" alt="Grand Soll Marina Hotel" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-sailboat mr-1"></i> Marina
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.2
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">Grand Soll Marina Hotel</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Batam, Kepulauan Riau</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Marina yang tenang di tepi laut. Lihat kapal berlabuh sambil melepas semua beban pikiran.</p>
+                    <a href="https://tiket.com/hotel/indonesia/grand-soll-marina-hotel-108001534490357404?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 3: The Aldener -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 200ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/luxury-hotel-solo/600/450.jpg" alt="The Aldener" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-gem mr-1"></i> Luxury
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.7
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">The Aldener</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Solo, Jawa Tengah</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Kemewahan tenang di kota budaya. Desain yang bikin kamu lupa dunia luar ada.</p>
+                    <a href="https://tiket.com/hotel/indonesia/the-aldener-803001742356540031?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 4: ARTOTEL Cabin Bromo -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 300ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/mountain-cabin-bromo/600/450.jpg" alt="ARTOTEL Cabin Bromo" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-mountain mr-1"></i> Gunung
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.6
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">ARTOTEL Cabin Bromo</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Bromo, Jawa Timur</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Bangun di atas awan, lihat sunrise menyentuh jiwa. Bromo punya cara sendiri menyembuhkan.</p>
+                    <a href="https://tiket.com/hotel/indonesia/artotel-cabin-bromo-610001698408053318?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 5: Kataoma Hotel -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 400ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/aesthetic-hotel-jogja/600/450.jpg" alt="Kataoma Hotel" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-palette mr-1"></i> Aesthetic
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.5
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">Kataoma Hotel</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Yogyakarta</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Setiap sudut adalah karya seni. Kota pelajar yang mengajarkan seni memperlambat waktu.</p>
+                    <a href="https://tiket.com/hotel/indonesia/kataoma-hotel-901001769482083416?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 6: Grage Hotel Bengkulu -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 500ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/coastal-hotel-bengkulu/600/450.jpg" alt="Grage Hotel Bengkulu" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-umbrella-beach mr-1"></i> Pesisir
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.1
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">Grage Hotel Bengkulu</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Bengkulu, Sumatera</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Kota kecil yang jarang disinggahi, justru punya ketenangan yang tak bisa dibeli.</p>
+                    <a href="https://tiket.com/hotel/indonesia/grage-hotel-bengkulu-802001739180497655?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 7: ARTOTEL Living World -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 100ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/art-hotel-medan/600/450.jpg" alt="ARTOTEL Living World" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-wand-magic-sparkles mr-1"></i> Art Living
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.6
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">ARTOTEL Living World</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Medan, Sumatera Utara</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Seni dan kenyamanan berpadu. Setiap langkah di hotel ini adalah pertemuan dengan keindahan.</p>
+                    <a href="https://tiket.com/hotel/indonesia/artotel-living-world-kota-wisata-806001750634773202?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 8: The Langham Jakarta -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 200ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/luxury-skyline-jakarta/600/450.jpg" alt="The Langham Jakarta" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-crown mr-1"></i> 5-Star
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.9
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">The Langham Jakarta</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Jakarta Selatan</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Tinggalkan hiruk pikuk di bawah. Di lantai tertinggi, ketenangan adalah kemewahan terbaru.</p>
+                    <a href="https://tiket.com/hotel/indonesia/the-langham-jakarta-511001669349468935?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 9: Bohemian Jogja Villas -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal" style="transition-delay: 300ms;">
+                <div class="relative overflow-hidden aspect-[4/3]">
+                    <img src="https://picsum.photos/seed/bohemian-villa-pool/600/450.jpg" alt="Bohemian Jogja Villas" class="hotel-img w-full h-full object-cover">
+                    <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                        <i class="fas fa-person-swimming mr-1"></i> Private Pool
+                    </div>
+                    <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                        <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.7
+                    </div>
+                </div>
+                <div class="relative p-5 md:p-6">
+                    <div class="hotel-border rounded-3xl"></div>
+                    <h3 class="font-bricolage text-lg font-semibold mb-1">Bohemian Jogja Villas</h3>
+                    <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Yogyakarta</p>
+                    <p class="text-white/50 text-sm font-light mb-5 leading-relaxed">Villa bohemian dengan private pool. Berendam di air hangat sambil dunia berhenti berputar.</p>
+                    <a href="https://tiket.com/hotel/indonesia/bohemian-jogja-villas-with-private-pool-508001661572529598?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500/10 hover:bg-gold-500 text-gold-400 hover:text-dark-500 font-medium px-5 py-2.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border border-gold-400/20 hover:border-gold-500">
+                        Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hotel 10: Glamping Sevillage Puncak -->
+            <div class="hotel-card glass rounded-3xl overflow-hidden reveal sm:col-span-2 lg:col-span-3" style="transition-delay: 400ms;">
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <div class="relative overflow-hidden aspect-[4/3] md:aspect-auto">
+                        <img src="https://picsum.photos/seed/glamping-forest-puncak/800/500.jpg" alt="Glamping Sevillage Puncak" class="hotel-img w-full h-full object-cover min-h-[250px]">
+                        <div class="absolute top-4 left-4 glass-gold rounded-full px-3 py-1 text-[10px] text-gold-400 uppercase tracking-wider font-medium">
+                            <i class="fas fa-campground mr-1"></i> Glamping
+                        </div>
+                        <div class="absolute top-4 right-4 glass rounded-full px-2.5 py-1 text-[10px] text-white/70 flex items-center gap-1">
+                            <i class="fas fa-star text-gold-400 text-[8px]"></i> 4.5
+                        </div>
+                    </div>
+                    <div class="relative p-6 md:p-8 flex flex-col justify-center">
+                        <div class="hotel-border rounded-3xl"></div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2 py-0.5 bg-gold-500/10 text-gold-400 text-[10px] rounded-full uppercase tracking-wider">Editor's Pick</span>
+                            <span class="px-2 py-0.5 bg-green-500/10 text-green-400 text-[10px] rounded-full uppercase tracking-wider">Trending</span>
+                        </div>
+                        <h3 class="font-bricolage text-2xl font-semibold mb-2">Glamping at Taman Wisata Alam Sevillage Puncak</h3>
+                        <p class="text-white/40 text-sm mb-3 flex items-center gap-1"><i class="fas fa-map-marker-alt text-gold-400/60 text-[10px]"></i> Puncak, Bogor</p>
+                        <p class="text-white/50 text-base font-light mb-6 leading-relaxed">Tidur di tengah hutan, bangun dengan kabut pagi. Glamping yang bikin kamu reconnect dengan alam dan diri sendiri. Pengalaman yang tidak bisa dilupakan.</p>
+                        <a href="https://tiket.com/hotel/indonesia/glamping-at-taman-wisata-alam-sevillage-puncak-407001626660945675?adult=1&checkin=2026-05-21&checkout=2026-05-21&room=1&utm_id=6a0dc9cc045b481a3c761b4c&utm_medium=aff_meta&utm_source=blibli-affiliate-hotel" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-400 text-dark-500 font-semibold px-6 py-3 rounded-full text-xs uppercase tracking-wider transition-all duration-300 w-fit">
+                            Lihat & Booking <i class="fas fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIAL SECTION ===== -->
+<section id="testimonials" class="relative py-24 md:py-40 overflow-hidden">
+    <div class="glow-blob w-[400px] h-[400px] bg-gold-500/3 bottom-0 left-0"></div>
+
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <!-- Section Header -->
+        <div class="text-center mb-16 reveal">
+            <p class="text-gold-400 text-xs uppercase tracking-[0.3em] mb-4 flex items-center justify-center gap-2">
+                <span class="w-8 h-px bg-gold-400/40"></span> Testimoni <span class="w-8 h-px bg-gold-400/40"></span>
+            </p>
+            <h2 class="font-bricolage text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight mb-6">
+                Mereka Sudah<br><span class="text-gold-400">Menemukan Jeda</span>
+            </h2>
+        </div>
+
+        <!-- Testimonial Slider -->
+        <div class="relative reveal">
+            <div class="overflow-hidden rounded-3xl">
+                <div id="testimonial-track" class="testimonial-track">
+
+                    <div class="min-w-full px-2 md:px-4">
+                        <div class="glass-gold rounded-3xl p-8 md:p-12 max-w-3xl mx-auto text-center">
+                            <div class="w-16 h-16 rounded-full mx-auto mb-6 overflow-hidden border-2 border-gold-400/30">
+                                <img src="https://picsum.photos/seed/girl-portrait-1/100/100.jpg" alt="Rina" class="w-full h-full object-cover">
+                            </div>
+                            <p class="text-xl md:text-2xl text-white/80 font-light leading-relaxed mb-8 italic">
+                                "Aku kira cuma staycation biasa… ternyata pulang rasanya lebih tenang. Selama ini aku lupa kalau istirahat itu juga kebutuhan, bukan kemewahan."
+                            </p>
+                            <p class="text-gold-400 font-medium text-sm">Rina S.</p>
+                            <p class="text-white/30 text-xs mt-1">Content Creator, Jakarta</p>
+                        </div>
+                    </div>
+
+                    <div class="min-w-full px-2 md:px-4">
+                        <div class="glass-gold rounded-3xl p-8 md:p-12 max-w-3xl mx-auto text-center">
+                            <div class="w-16 h-16 rounded-full mx-auto mb-6 overflow-hidden border-2 border-gold-400/30">
+                                <img src="https://picsum.photos/seed/man-portrait-2/100/100.jpg" alt="Dimas" class="w-full h-full object-cover">
+                            </div>
+                            <p class="text-xl md:text-2xl text-white/80 font-light leading-relaxed mb-8 italic">
+                                "Burnout hampir bikin saya resign. Tapi setelah weekend di Bromo, saya sadar—bukan kerjaan yang harus diganti, tapi cara saya mengisi ulang diri."
+                            </p>
+                            <p class="text-gold-400 font-medium text-sm">Dimas A.</p>
+                            <p class="text-white/30 text-xs mt-1">Software Engineer, Bandung</p>
+                        </div>
+                    </div>
+
+                    <div class="min-w-full px-2 md:px-4">
+                        <div class="glass-gold rounded-3xl p-8 md:p-12 max-w-3xl mx-auto text-center">
+                            <div class="w-16 h-16 rounded-full mx-auto mb-6 overflow-hidden border-2 border-gold-400/30">
+                                <img src="https://picsum.photos/seed/woman-portrait-3/100/100.jpg" alt="Maya" class="w-full h-full object-cover">
+                            </div>
+                            <p class="text-xl md:text-2xl text-white/80 font-light leading-relaxed mb-8 italic">
+                                "Overthinking tiap malam, scroll tanpa henti. Terus aku coba glamping di Puncak. Suara hutan lebih menenangkan daripada semua self-help yang pernah aku baca."
+                            </p>
+                            <p class="text-gold-400 font-medium text-sm">Maya P.</p>
+                            <p class="text-white/30 text-xs mt-1">Freelancer, Surabaya</p>
+                        </div>
+                    </div>
+
+                    <div class="min-w-full px-2 md:px-4">
+                        <div class="glass-gold rounded-3xl p-8 md:p-12 max-w-3xl mx-auto text-center">
+                            <div class="w-16 h-16 rounded-full mx-auto mb-6 overflow-hidden border-2 border-gold-400/30">
+                                <img src="https://picsum.photos/seed/guy-portrait-4/100/100.jpg" alt="Fajar" class="w-full h-full object-cover">
+                            </div>
+                            <p class="text-xl md:text-2xl text-white/80 font-light leading-relaxed mb-8 italic">
+                                "Bawa laptop ke villa di Jogja, buka layar cuma 1 jam. Sisanya? Tidur, berenang, ngobrol sama diri sendiri. Best decision ever."
+                            </p>
+                            <p class="text-gold-400 font-medium text-sm">Fajar R.</p>
+                            <p class="text-white/30 text-xs mt-1">Startup Founder, Yogyakarta</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Slider Controls -->
+            <div class="flex justify-center items-center gap-4 mt-8">
+                <button id="prev-testimonial" class="w-10 h-10 rounded-full glass hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-gold-400 transition-all duration-300">
+                    <i class="fas fa-chevron-left text-sm"></i>
+                </button>
+                <div id="testimonial-dots" class="flex gap-2"></div>
+                <button id="next-testimonial" class="w-10 h-10 rounded-full glass hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-gold-400 transition-all duration-300">
+                    <i class="fas fa-chevron-right text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOMO SECTION ===== -->
+<section id="fomo" class="relative py-24 md:py-32 overflow-hidden">
+    <div class="max-w-4xl mx-auto px-5 md:px-8 text-center">
+        <div class="reveal">
+            <div class="glass-gold rounded-3xl p-8 md:p-14 relative overflow-hidden">
+                <!-- Background glow -->
+                <div class="absolute inset-0 bg-gradient-to-br from-gold-500/5 via-transparent to-gold-400/5"></div>
+                <div class="absolute top-0 right-0 w-64 h-64 bg-gold-500/10 rounded-full blur-[100px]"></div>
+
+                <div class="relative z-10">
+                    <div class="w-14 h-14 rounded-2xl bg-gold-500/10 flex items-center justify-center mx-auto mb-6 text-gold-400">
+                        <i class="fas fa-fire text-xl"></i>
+                    </div>
+
+                    <h2 class="font-bricolage text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight mb-6">
+                        Jangan Tunggu Sampai<br><span class="text-gold-400">Benar-Benar Habis</span>
+                    </h2>
+
+                    <div class="space-y-4 text-white/50 text-base md:text-lg font-light mb-10 max-w-xl mx-auto">
+                        <p class="flex items-center justify-center gap-2">
+                            <i class="fas fa-clock text-gold-400/60 text-sm"></i>
+                            Beberapa hotel cepat penuh saat weekend
+                        </p>
+                        <p class="flex items-center justify-center gap-2">
+                            <i class="fas fa-chart-line text-gold-400/60 text-sm"></i>
+                            Harga bisa berubah kapan saja
+                        </p>
+                        <p class="flex items-center justify-center gap-2">
+                            <i class="fab fa-tiktok text-gold-400/60 text-sm"></i>
+                            Tempat healing ini mulai viral di TikTok
+                        </p>
+                    </div>
+
+                    <!-- Countdown Timer -->
+                    <p class="text-xs text-white/30 uppercase tracking-widest mb-4">Harga spesial berakhir dalam</p>
+                    <div class="flex justify-center gap-4 md:gap-6 mb-8">
+                        <div class="glass rounded-2xl w-20 md:w-24 py-4 text-center">
+                            <p id="countdown-hours" class="font-bricolage text-3xl md:text-4xl font-semibold text-gold-400 countdown-digit">00</p>
+                            <p class="text-[10px] text-white/30 uppercase tracking-wider mt-1">Jam</p>
+                        </div>
+                        <div class="flex items-center text-gold-400/40 text-2xl font-light mb-4">:</div>
+                        <div class="glass rounded-2xl w-20 md:w-24 py-4 text-center">
+                            <p id="countdown-minutes" class="font-bricolage text-3xl md:text-4xl font-semibold text-gold-400 countdown-digit">00</p>
+                            <p class="text-[10px] text-white/30 uppercase tracking-wider mt-1">Menit</p>
+                        </div>
+                        <div class="flex items-center text-gold-400/40 text-2xl font-light mb-4">:</div>
+                        <div class="glass rounded-2xl w-20 md:w-24 py-4 text-center">
+                            <p id="countdown-seconds" class="font-bricolage text-3xl md:text-4xl font-semibold text-gold-400 countdown-digit">00</p>
+                            <p class="text-[10px] text-white/30 uppercase tracking-wider mt-1">Detik</p>
+                        </div>
+                    </div>
+
+                    <a href="#healing" class="btn-glow inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-400 text-dark-500 font-semibold px-8 py-4 rounded-full text-sm uppercase tracking-wider transition-all duration-300">
+                        <i class="fas fa-bolt"></i> Booking Sekarang Sebelum Terlambat
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FINAL CTA SECTION ===== -->
+<section id="final-cta" class="relative py-32 md:py-48 overflow-hidden">
+    <!-- Cinematic Background -->
+    <div class="absolute inset-0">
+        <img src="https://picsum.photos/seed/indonesia-sunset-peace/1920/800.jpg" alt="" class="w-full h-full object-cover opacity-20">
+        <div class="absolute inset-0 bg-gradient-to-t from-dark-500 via-dark-500/80 to-dark-500/60"></div>
+    </div>
+
+    <div class="glow-blob w-[600px] h-[600px] bg-gold-500/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+    <div class="relative z-10 text-center px-5 max-w-4xl mx-auto">
+        <div class="reveal">
+            <p class="text-gold-400 text-xs uppercase tracking-[0.3em] mb-8 flex items-center justify-center gap-2">
+                <span class="w-12 h-px bg-gold-400/40"></span> Ruang Jeda <span class="w-12 h-px bg-gold-400/40"></span>
+            </p>
+
+            <h2 class="font-bricolage text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.05] tracking-tight mb-8">
+                Hidup tidak harus<br>selalu kuat.<br>
+                <span class="text-gold-400">Kadang kita hanya<br>perlu jeda.</span>
+            </h2>
+
+            <p class="text-white/40 text-lg md:text-xl font-light mb-12 max-w-xl mx-auto">
+                Ambil napas dalam. Pergi sejenak. Kamu pantas menemukan kembali dirimu.
+            </p>
+
+            <a href="#healing" class="btn-glow inline-flex items-center gap-3 bg-gold-500 hover:bg-gold-400 text-dark-500 font-bold px-10 py-5 rounded-full text-base uppercase tracking-wider transition-all duration-300 shadow-lg shadow-gold-500/20 hover:shadow-gold-400/30">
+                <i class="fas fa-compass text-lg"></i>
+                Temukan Tempat Healingmu
+            </a>
+
+            <p class="text-white/20 text-xs mt-6">Tanpa komitmen. Tanpa biaya booking. Cari saja dulu.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="relative border-t border-white/5 py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+            <!-- Brand -->
+            <div>
+                <a href="#" class="font-bricolage text-xl font-semibold tracking-tight flex items-center gap-2 mb-4">
+                    <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-dark-500 text-sm font-bold">R</span>
+                    Ruang <span class="text-gold-400">Jeda</span>
+                </a>
+                <p class="text-white/30 text-sm font-light leading-relaxed mb-6">
+                    Platform healing & staycation premium Indonesia. Karena istirahat bukan kemewahan—tapi kebutuhan.
+                </p>
+                <!-- Music Toggle -->
+                <div class="flex items-center gap-3">
+                    <button id="music-toggle" class="music-btn flex items-center gap-2 glass rounded-full px-4 py-2 text-xs text-white/50 hover:text-gold-400 transition-colors duration-300" title="Ambience Sound">
+                        <div class="flex items-end gap-[3px] h-4">
+                            <div class="music-bar w-[3px] bg-current rounded-full" style="height:4px;"></div>
+                            <div class="music-bar w-[3px] bg-current rounded-full" style="height:4px;"></div>
+                            <div class="music-bar w-[3px] bg-current rounded-full" style="height:4px;"></div>
+                        </div>
+                        <span id="music-label">Ambience</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Links -->
+            <div>
+                <p class="text-xs uppercase tracking-widest text-white/30 mb-4">Navigasi</p>
+                <div class="space-y-3 text-sm text-white/40">
+                    <a href="#story" class="block hover:text-gold-400 transition-colors">Cerita</a>
+                    <a href="#healing" class="block hover:text-gold-400 transition-colors">Healing Picks</a>
+                    <a href="#testimonials" class="block hover:text-gold-400 transition-colors">Testimoni</a>
+                    <a href="#final-cta" class="block hover:text-gold-400 transition-colors">Booking</a>
+                </div>
+            </div>
+
+            <!-- Social & Quote -->
+            <div>
+                <p class="text-xs uppercase tracking-widest text-white/30 mb-4">Ikuti Perjalanan</p>
+                <div class="flex gap-3 mb-6">
+                    <a href="#" class="w-10 h-10 rounded-full glass hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-gold-400 transition-all duration-300">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full glass hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-gold-400 transition-all duration-300">
+                        <i class="fab fa-tiktok"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full glass hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-gold-400 transition-all duration-300">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full glass hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-gold-400 transition-all duration-300">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+                <div class="glass-gold rounded-2xl p-4">
+                    <p class="text-white/40 text-xs italic leading-relaxed">"Bukan perjalanan untuk lari dari masalah. Tapi untuk kembali dengan kekuatan baru."</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-white/20 text-xs">&copy; 2026 Ruang Jeda. Semua hak dilindungi.</p>
+            <p class="text-white/15 text-xs">Crafted with <i class="fas fa-heart text-gold-400/40"></i> untuk jiwa-jiwa yang lelah</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ===== STICKY CTA MOBILE ===== -->
+<div id="sticky-cta" class="sticky-cta fixed bottom-0 left-0 right-0 z-40 md:hidden">
+    <div class="bg-dark-500/90 backdrop-blur-xl border-t border-white/5 px-5 py-3">
+        <a href="#healing" class="btn-glow flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-400 text-dark-500 font-semibold py-3.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 w-full">
+            <i class="fas fa-compass"></i> Cari Tempat Healing
+        </a>
+    </div>
+</div>
+
+<!-- ===== AMBIENCE AUDIO (Simulated with visual) ===== -->
+<div id="ambience-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-dark-500/80 backdrop-blur-md">
+    <div class="glass-gold rounded-3xl p-8 max-w-sm mx-5 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-gold-500/10 flex items-center justify-center mx-auto mb-5 text-gold-400 text-2xl">
+            <i class="fas fa-headphones"></i>
+        </div>
+        <h3 class="font-bricolage text-xl font-semibold mb-2">Pilih Ambience</h3>
+        <p class="text-white/40 text-sm mb-6 font-light">Suasana suara untuk menemani browsingmu</p>
+        <div class="space-y-3">
+            <button class="ambience-choice w-full glass hover:bg-white/10 rounded-2xl py-3.5 px-5 flex items-center gap-3 text-sm text-white/70 hover:text-gold-400 transition-all duration-300" data-sound="rain">
+                <i class="fas fa-cloud-rain text-gold-400/60"></i> Hujan Malam
+            </button>
+            <button class="ambience-choice w-full glass hover:bg-white/10 rounded-2xl py-3.5 px-5 flex items-center gap-3 text-sm text-white/70 hover:text-gold-400 transition-all duration-300" data-sound="cafe">
+                <i class="fas fa-mug-hot text-gold-400/60"></i> Cafe Noon
+            </button>
+            <button class="ambience-choice w-full glass hover:bg-white/10 rounded-2xl py-3.5 px-5 flex items-center gap-3 text-sm text-white/70 hover:text-gold-400 transition-all duration-300" data-sound="piano">
+                <i class="fas fa-music text-gold-400/60"></i> Piano Soft
+            </button>
+        </div>
+        <button id="close-ambience" class="mt-5 text-white/30 text-xs hover:text-white/60 transition-colors">Tutup</button>
+    </div>
+</div>
+
+<!-- ===== INLINE TOAST ===== -->
+<div id="toast" class="fixed top-24 right-5 z-50 glass-gold rounded-2xl px-5 py-3 flex items-center gap-3 text-sm text-white/80 opacity-0 translate-x-8 transition-all duration-500 pointer-events-none max-w-xs">
+    <i class="fas fa-volume-up text-gold-400"></i>
+    <span id="toast-text">Ambience aktif</span>
+</div>
+
+<script>
+// ========== LOADING SCREEN ==========
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }, 2400);
+});
+
+// ========== CURSOR GLOW ==========
+const cursorGlow = document.getElementById('cursor-glow');
+document.addEventListener('mousemove', (e) => {
+    cursorGlow.style.left = e.clientX + 'px';
+    cursorGlow.style.top = e.clientY + 'px';
+});
+
+// ========== FLOATING PARTICLES ==========
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        const size = Math.random() * 3 + 1;
+        particle.style.cssText = `
+            width: ${size}px; height: ${size}px;
+            left: ${Math.random() * 100}%;
+            bottom: -10px;
+            background: rgba(212, 167, 106, ${Math.random() * 0.3 + 0.1});
+            animation-duration: ${Math.random() * 15 + 10}s;
+            animation-delay: ${Math.random() * 10}s;
+        `;
+        container.appendChild(particle);
+    }
+}
+createParticles();
+
+// ========== NAVBAR SCROLL ==========
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+        navbar.classList.add('navbar-scrolled');
+    } else {
+        navbar.classList.remove('navbar-scrolled');
+    }
+});
+
+// ========== MOBILE MENU ==========
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileMenu = document.getElementById('mobile-menu');
+mobileMenuBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('hidden');
+    const icon = mobileMenuBtn.querySelector('i');
+    icon.classList.toggle('fa-bars');
+    icon.classList.toggle('fa-times');
+});
+// Close mobile menu on link click
+mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        const icon = mobileMenuBtn.querySelector('i');
+        icon.classList.add('fa-bars');
+        icon.classList.remove('fa-times');
+    });
+});
+
+// ========== SCROLL REVEAL ==========
+const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+        }
+    });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+revealElements.forEach(el => revealObserver.observe(el));
+
+// ========== PARALLAX ==========
+window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    document.querySelectorAll('.parallax-img').forEach(img => {
+        const speed = parseFloat(img.dataset.speed) || 0.3;
+        img.style.transform = `translateY(${scrolled * speed}px) scale(1.1)`;
+    });
+});
+
+// ========== TESTIMONIAL SLIDER ==========
+const track = document.getElementById('testimonial-track');
+const dotsContainer = document.getElementById('testimonial-dots');
+let currentSlide = 0;
+const totalSlides = 4;
+let autoSlideInterval;
+
+// Create dots
+for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('button');
+    dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${i === 0 ? 'bg-gold-400 w-6' : 'bg-white/20'}`;
+    dot.addEventListener('click', () => goToSlide(i));
+    dotsContainer.appendChild(dot);
+}
+
+function goToSlide(index) {
+    currentSlide = index;
+    track.style.transform = `translateX(-${currentSlide * 100}%)`;
+    updateDots();
+    resetAutoSlide();
+}
+
+function updateDots() {
+    dotsContainer.querySelectorAll('button').forEach((dot, i) => {
+        dot.className = `h-2 rounded-full transition-all duration-300 ${i === currentSlide ? 'bg-gold-400 w-6' : 'bg-white/20 w-2'}`;
+    });
+}
+
+function nextSlide() { goToSlide((currentSlide + 1) % totalSlides); }
+function prevSlide() { goToSlide((currentSlide - 1 + totalSlides) % totalSlides); }
+
+document.getElementById('next-testimonial').addEventListener('click', nextSlide);
+document.getElementById('prev-testimonial').addEventListener('click', prevSlide);
+
+function resetAutoSlide() {
+    clearInterval(autoSlideInterval);
+    autoSlideInterval = setInterval(nextSlide, 5000);
+}
+resetAutoSlide();
+
+// ========== COUNTDOWN TIMER ==========
+function initCountdown() {
+    let totalSeconds = 23 * 3600 + 47 * 60 + 32; // 23:47:32
+
+    function updateCountdown() {
+        if (totalSeconds <= 0) {
+            totalSeconds = 24 * 3600; // Reset
+        }
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        document.getElementById('countdown-hours').textContent = String(h).padStart(2, '0');
+        document.getElementById('countdown-minutes').textContent = String(m).padStart(2, '0');
+        document.getElementById('countdown-seconds').textContent = String(s).padStart(2, '0');
+        totalSeconds--;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+}
+initCountdown();
+
+// ========== STICKY CTA MOBILE ==========
+const stickyCta = document.getElementById('sticky-cta');
+const heroSection = document.getElementById('hero');
+const stickyObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (!entry.isIntersecting) {
+            stickyCta.classList.add('visible');
+        } else {
+            stickyCta.classList.remove('visible');
+        }
+    });
+}, { threshold: 0 });
+stickyObserver.observe(heroSection);
+
+// ========== AMBIENCE TOGGLE ==========
+const musicToggle = document.getElementById('music-toggle');
+const ambienceModal = document.getElementById('ambience-modal');
+const closeAmbience = document.getElementById('close-ambience');
+const musicLabel = document.getElementById('music-label');
+const toast = document.getElementById('toast');
+const toastText = document.getElementById('toast-text');
+let ambienceActive = false;
+let currentAmbience = '';
+
+musicToggle.addEventListener('click', () => {
+    if (!ambienceActive) {
+        ambienceModal.classList.remove('hidden');
+        ambienceModal.classList.add('flex');
+    } else {
+        ambienceActive = false;
+        musicToggle.classList.remove('active');
+        musicLabel.textContent = 'Ambience';
+        currentAmbience = '';
+        showToast('Ambience dimatikan');
+    }
+});
+
+closeAmbience.addEventListener('click', () => {
+    ambienceModal.classList.add('hidden');
+    ambienceModal.classList.remove('flex');
+});
+
+document.querySelectorAll('.ambience-choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentAmbience = btn.dataset.sound;
+        ambienceActive = true;
+        musicToggle.classList.add('active');
+        const labels = { rain: 'Hujan Malam', cafe: 'Cafe Noon', piano: 'Piano Soft' };
+        musicLabel.textContent = labels[currentAmbience];
+        ambienceModal.classList.add('hidden');
+        ambienceModal.classList.remove('flex');
+        showToast(`${labels[currentAmbience]} aktif 🎧`);
+    });
+});
+
+function showToast(message) {
+    toastText.textContent = message;
+    toast.classList.remove('opacity-0', 'translate-x-8');
+    toast.classList.add('opacity-100', 'translate-x-0');
+    setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-x-8');
+        toast.classList.remove('opacity-100', 'translate-x-0');
+    }, 3000);
+}
+
+// ========== SMOOTH SCROLL FOR CTA LINKS ==========
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+
+// ========== FADE IN UP ANIMATION KEYFRAMES ==========
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); filter: blur(4px); }
+        to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>
